@@ -1,0 +1,43 @@
+version: "3.8"
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - DATABASE_URL=sqlite:///fraud.db
+      - MODEL_PATH=ml/models/model.pkl
+    volumes:
+      - .:/app
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: frauddb
+    ports:
+      - "5432:5432"
+  trainer:
+    build: .
+    command: ["sh", "-c", "python ml/training/train_model.py"]
+    environment:
+      - MODEL_PATH=ml/models/model.pkl
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+  seeder:
+    build: .
+    command: ["sh", "-c", "python app/utils/seed.py"]
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+  tester:
+    build: .
+    command: ["sh", "-c", "pytest -q"]
+    volumes:
+      - .:/app
+    depends_on:
+      - web

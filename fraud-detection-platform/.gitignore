@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+env/
+.venv/
+venv/
+# Data and models
+ml/models/
+*.pkl
+*.joblib
+# Env
+.env
+.env.*
+# IDE
+.vscode/
+.idea/
+# Docker
+docker-compose.override.yml
